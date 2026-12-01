@@ -1,0 +1,26 @@
+# RadImageNet-US I-JEPA pre-training, batch size 128 with the learning rate
+# linearly scaled from the bs512 defaults (lr 1e-3 -> 2.5e-4, i.e. x 128/512).
+# Short (100-epoch) test of whether bs128 is worth a full 300-epoch run; the
+# previous bs128 run used the unscaled bs512 lr and degraded after ~epoch 40-160.
+# Inherits data / mask / ema from pretrain.yaml (batch_size: 128 already set there).
+BASE: ['pretrain.yaml']
+logging:
+  folder: /project/home/mcrespoa/ijepa-freq/experiments/radimagenet-us/BP075_vits16.224-bs.128-ep.100-scaledlr
+wandb:
+  run_name: BP075_vits16.224-bs.128-ep.100-scaledlr
+data:
+  batch_size: 128
+optimization:
+  epochs: 100
+  warmup: 10             # 30 of 300 epochs before -> keep the same 10% fraction
+  start_lr: 5.0e-05      # 2.0e-04 * 128/512
+  lr: 2.5e-04            # 1.0e-03 * 128/512
+  final_lr: 2.5e-07      # 1.0e-06 * 128/512
+  save_every: 10         # denser checkpoints for the probe sweep
+freq_mask:
+  enable: true
+  name: usfm
+  prob: 0.75              # P(filter the image at all)
+meta:
+  load_checkpoint: True
+  read_checkpoint: /project/home/mcrespoa/ijepa-freq/experiments/radimagenet-us/BP075_vits16.224-bs.128-ep.100-scaledlr/jepa-ep90.pth.tar

@@ -1,0 +1,37 @@
+BASE: ['pretrain.yaml']
+logging:
+  folder: /project/home/mcrespoa/ijepa-freq/experiments/radimagenet-us/vittiny16.224-bs.128-freqCrrpt05-cosine-DecHeads4Depth2-L2-Augmentations
+wandb:
+  enable: True
+  run_name: vittiny16.224-bs.128-freqCrrpt05-cosine-ep.100-DecHeads4Depth2-L2-Augmentations
+data:
+  batch_size: 128
+  use_horizontal_flip: True
+  random_erasing: 
+    enable: True
+optimization:
+  epochs: 100
+  warmup: 10             # 30 of 300 epochs before -> keep the same 10% fraction
+  start_lr: 5.0e-05      # 2.0e-04 * 128/512
+  lr: 2.5e-04            # 1.0e-03 * 128/512
+  final_lr: 2.5e-07      # 1.0e-06 * 128/512
+  save_every: 20         # denser checkpoints for the probe sweep
+decoder:
+  enable: true  
+  num_heads: 4
+  depth: 2
+  loss: spatial
+  loss_type: l2
+freq_mask:
+  enable: true
+  name: [lf, usfm]       # bag of masks, one drawn per corrupted image
+  prob: 0.5            # P(filter the image at all)
+  sample_ratio: 1.0      # P(low-pass | filtered); high-pass otherwise
+  lf:
+    radius_min: 0.15
+    radius_max: 0.4      # ratio of the half size, 1.0 = Nyquist; null = Nyquist
+meta:
+  latent_loss: cosine_similarity
+  model_name: vit_tiny
+  pred_depth: 12
+  pred_emb_dim: 192
